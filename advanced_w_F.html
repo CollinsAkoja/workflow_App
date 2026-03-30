@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>WorkFlow Pro - Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        /* Gradients */
+        .gradient-bg { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #3d7ab5 100%); }
+        .gradient-accent { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); }
+        .gradient-success { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+        .gradient-warning { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+        .gradient-danger { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); }
+        
+        /* Shadows & Animations */
+        .card-shadow { box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+        .soft-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pulse-slow { animation: pulse 3s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        
+        /* Camera UI */
+        .camera-frame {
+            border: 3px solid rgba(79, 70, 229, 0.3);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        .camera-frame::before {
+            content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 2px solid rgba(79, 70, 229, 0.5); border-radius: 12px; pointer-events: none;
+        }
+        .camera-corner {
+            position: absolute; width: 20px; height: 20px; border-color: #4F46E5; border-style: solid; z-index: 10;
+        }
+        .camera-corner-tl { top: 15px; left: 15px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+        .camera-corner-tr { top: 15px; right: 15px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+        .camera-corner-bl { bottom: 15px; left: 15px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+        .camera-corner-br { bottom: 15px; right: 15px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+        
+        .biometric-scan {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 120px; height: 120px; border: 3px solid #4F46E5; border-radius: 50%;
+            animation: scan 2s infinite;
+        }
+        @keyframes scan {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            100% { box-shadow: 0 0 0 30px rgba(79, 70, 229, 0); }
+        }
+        
+        /* Status Indicators */
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .status-online { background: #10B981; box-shadow: 0 0 8px #10B981; }
+        .status-offline { background: #EF4444; box-shadow: 0 0 8px #EF4444; }
+        .status-working { background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
+        
+        /* Task Cards */
+        .task-card { transition: all 0.3s ease; }
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        /* Live Indicator */
+        .live-indicator {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(239, 68, 68, 0.9); color: white;
+            padding: 4px 10px; border-radius: 20px;
+            font-size: 10px; font-weight: 700;
+            display: flex; align-items: center; gap: 6px; z-index: 20;
+        }
+        .live-dot { width: 6px; height: 6px; background: white; border-radius: 50%; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        
+        /* Modals & Overlays */
+        .modal-overlay { background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); }
+        .sidebar-item { transition: all 0.2s ease; }
+        .sidebar-item:hover { background: rgba(79, 70, 229, 0.1); }
+        .sidebar-item.active { background: rgba(79, 70, 229, 0.15); border-left: 3px solid #4F46E5; }
+        
+        /* Toast */
+        .toast { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Mobile Adjustments */
+        .hd-aspect { aspect-ratio: 16/9; }
+        @media (max-width: 640px) {
+            .hd-aspect { aspect-ratio: 4/3; } /* Better for mobile portrait */
+        }
+        
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); }
+        
+        /* Mobile Sidebar Transition */
+        .mobile-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- Toast Container (Centered for Mobile) -->
+    <div id="toastContainer" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-none"></div>
+
+    <div id="app" class="flex flex-col min-h-screen">
+        <!-- Header -->
+        <header class="gradient-bg text-white shadow-xl sticky top-0 z-40">
+            <div class="max-w-8xl mx-auto px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <!-- Left: Logo & Mobile Menu -->
+                    <div class="flex items-center space-x-3">
+                        <button id="mobileMenuBtn" class="lg:hidden p-2 -ml-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <div class="hidden sm:block">
+                            <h1 class="text-lg font-bold tracking-tight leading-none">WorkFlow Pro</h1>
+                            <div class="flex items-center space-x-2 text-xs opacity-90 mt-0.5">
+                                <span class="flex items-center space-x-1">
+                                    <span class="status-dot" id="connectionStatus"></span>
+                                    <span id="connectionText">Online</span>
+                                </span>
+                                <span>•</span>
+                                <span id="currentTime">--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Actions -->
+                    <div class="flex items-center space-x-2 sm:space-x-3">
+                        <div id="activeUsersIndicator" class="hidden items-center space-x-2 px-3 py-1.5 bg-white/10 rounded-lg backdrop-blur-sm border border-white/10">
+                            <span class="status-dot status-working"></span>
+                            <span class="text-xs font-medium hidden sm:inline" id="activeUsersCount">0 Active</span>
+                        </div>
+                        <button id="adminBtn" class="px-3 sm:px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all text-xs sm:text-sm font-semibold backdrop-blur-sm flex items-center space-x-1 sm:space-x-2 border border-white/10">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            <span class="hidden sm:inline">Admin</span>
+                        </button>
+                        <button id="logoutBtn" class="hidden px-3 sm:px-4 py-2 bg-red-500/90 hover:bg-red-600 rounded-lg transition-all text-xs sm:text-sm font-semibold flex items-center space-x-1 sm:space-x-2 shadow-lg shadow-red-900/20">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                        <img id="headerUserPhoto" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-white hidden shadow-md" src="" alt="User">
+                    </div>
+                </div>
+                <!-- Mobile Status Bar (Visible only on mobile) -->
+                <div class="lg:hidden flex items-center justify-between mt-2 pt-2 border-t border-white/10 text-xs opacity-80">
+                    <span class="flex items-center gap-1"><span class="status-dot" id="connectionStatusMobile"></span> <span id="connectionTextMobile">Online</span></span>
+                    <span id="currentTimeMobile">--:--</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 relative overflow-hidden">
+            <!-- Mobile Sidebar Overlay -->
+            <div id="mobileSidebarOverlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden hidden glass-effect" onclick="toggleMobileSidebar()"></div>
+            
+            <!-- Admin Sidebar -->
+            <aside id="adminSidebar" class="mobile-sidebar fixed lg:static inset-y-0 left-0 w-72 bg-white shadow-2xl lg:shadow-xl border-r border-slate-200 z-50 lg:transform-none lg:block flex flex-col">
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center lg:hidden">
+                    <span class="font-bold text-lg text-slate-800">Menu</span>
+                    <button onclick="toggleMobileSidebar()" class="text-slate-500"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                </div>
+                <div class="p-4 flex-1 overflow-y-auto">
+                    <nav class="space-y-1">
+                        <a href="#" class="sidebar-item active flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="dashboard">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="staff">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <span>Staff Management</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="tasks">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                            <span>Assign Tasks</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="workflow">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            <span>Live Workflow</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="kpi">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                            <span>KPI Settings</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="photos">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Login Photos</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="sheets">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span>Google Sheets</span>
+                        </a>
+                        <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-700 font-medium" data-section="settings">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Settings</span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="p-4 border-t border-slate-100 bg-slate-50 lg:hidden">
+                    <button id="closeAdminBtnMobile" class="w-full py-3 bg-slate-200 text-slate-700 rounded-xl font-semibold">Exit Admin</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-4 sm:p-6 overflow-auto pb-20 lg:pb-6">
+                <!-- Login Section -->
+                <section id="loginSection" class="animate-fade-in">
+                    <div class="min-h-[70vh] flex items-center justify-center">
+                        <div class="w-full max-w-lg">
+                            <div class="bg-white rounded-3xl card-shadow p-6 sm:p-10 border border-slate-100">
+                                <div class="text-center mb-8">
+                                    <div class="w-20 h-20 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-900/20">
+                                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    </div>
+                                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Staff Login</h2>
+                                    <p class="text-slate-600">Biometric verification required</p>
+                                </div>
+                                
+                                <form id="loginForm" class="space-y-6">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Staff ID</label>
+                                        <div class="relative">
+                                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 21h7a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v11a2 2 0 002 2h2.382"></path></svg>
+                                            </span>
+                                            <input type="text" id="staffId" class="w-full pl-12 pr-4 py-3.5 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-lg" placeholder="Enter your staff ID" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Biometric Verification</label>
+                                        <div class="camera-frame hd-aspect bg-slate-900 relative">
+                                            <div class="camera-corner camera-corner-tl"></div>
+                                            <div class="camera-corner camera-corner-tr"></div>
+                                            <div class="camera-corner camera-corner-bl"></div>
+                                            <div class="camera-corner camera-corner-br"></div>
+                                            <div class="live-indicator">
+                                                <span class="live-dot"></span>
+                                                LIVE
+                                            </div>
+                                            <video id="cameraPreview" class="w-full h-full object-cover camera-feed hidden" autoplay playsinline></video>
+                                            <canvas id="cameraCanvas" class="hidden"></canvas>
+                                            <div id="photoPlaceholder" class="w-full h-full flex items-center justify-center bg-slate-800">
+                                                <div class="text-center px-4">
+                                                    <div class="biometric-scan"></div>
+                                                    <div class="w-16 h-16 bg-indigo-100/20 rounded-full flex items-center justify-center mx-auto mb-3 mt-8 backdrop-blur-sm">
+                                                        <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                                    </div>
+                                                    <p class="text-sm text-slate-400 font-medium">Face recognition active</p>
+                                                    <p class="text-xs text-slate-500 mt-1">Position your face in the frame</p>
+                                                </div>
+                                            </div>
+                                            <div id="photoFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+                                        </div>
+                                        <img id="capturedPhoto" class="w-full hd-aspect object-cover rounded-xl mt-3 hidden border-4 border-indigo-100 shadow-sm" alt="Captured photo">
+                                    </div>
+                                    
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-900/30 hover:shadow-xl hover:scale-[1.02] transition-all flex items-center justify-center space-x-2 active:scale-95">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                                        <span>Clock In</span>
+                                    </button>
+                                </form>
+                                
+                                <div class="mt-6 pt-6 border-t border-slate-100 text-center">
+                                    <p class="text-sm text-slate-600">Need a staff ID?</p>
+                                    <p class="text-xs text-slate-500 mt-1">Contact your administrator for registration</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- User Dashboard -->
+                <section id="userDashboard" class="hidden animate-fade-in">
+                    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+                        <!-- User Profile Card -->
+                        <div class="xl:col-span-1">
+                            <div class="bg-white rounded-2xl card-shadow p-6 sticky top-24 border border-slate-100">
+                                <div class="text-center">
+                                    <img id="userPhoto" class="w-28 h-28 rounded-full object-cover border-4 border-indigo-100 mx-auto mb-4 shadow-lg" src="" alt="User">
+                                    <h2 class="text-2xl font-bold text-slate-800" id="userName">Staff Member</h2>
+                                    <p class="text-slate-500 font-medium" id="userStaffId">ID: --</p>
+                                    <p class="text-slate-500 text-sm" id="userDepartment">--</p>
+                                    <span class="inline-block mt-3 px-4 py-1.5 gradient-success text-white rounded-full text-sm font-semibold shadow-md shadow-green-900/20" id="loginStatus">
+                                        ✓ Clock In
+                                    </span>
+                                    <div class="mt-4 pt-4 border-t border-slate-100">
+                                        <p class="text-sm text-slate-500">Clock In Time</p>
+                                        <p class="text-lg font-bold text-indigo-600" id="loginTime">--:--</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6 space-y-3">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        <p class="text-sm text-slate-500 mb-1">Hours Worked Today</p>
+                                        <p class="text-2xl font-bold text-slate-800" id="hoursWorked">0h 0m</p>
+                                    </div>
+                                    <button id="clockOutBtn" class="w-full px-4 py-3 gradient-danger text-white rounded-xl font-semibold hover:opacity-90 transition-all flex items-center justify-center space-x-2 shadow-lg shadow-red-900/20 active:scale-95">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                                        <span>Clock Out</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Content Area -->
+                        <div class="xl:col-span-3 space-y-6">
+                            <!-- Stats Overview -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500 font-medium">Assigned Tasks</p>
+                                            <p class="text-3xl font-bold text-slate-800 mt-1" id="totalTasksStat">0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500 font-medium">Completed</p>
+                                            <p class="text-3xl font-bold text-green-600 mt-1" id="completedTasksStat">0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500 font-medium">Efficiency</p>
+                                            <p class="text-3xl font-bold text-indigo-600 mt-1" id="efficiencyStat">0%</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tasks Section -->
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 class="text-xl font-bold text-slate-800">Today's Assigned Tasks</h3>
+                                        <p class="text-sm text-slate-500 mt-1">Tasks assigned by your administrator</p>
+                                    </div>
+                                </div>
+                                
+                                <div id="tasksList" class="space-y-3">
+                                    <!-- Tasks will be dynamically added here -->
+                                </div>
+                                
+                                <div class="mt-6 pt-6 border-t border-slate-100">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-slate-600">Progress</span>
+                                        <span class="text-sm font-bold text-indigo-600" id="taskProgress">0/0</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-4">
+                                        <div id="taskProgressBar" class="gradient-bg h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Performance Rating -->
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 class="text-xl font-bold text-slate-800">Performance Rating</h3>
+                                        <p class="text-sm text-slate-500 mt-1">Your current performance metrics</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-center space-x-1 mb-6" id="userRatingStars">
+                                    <!-- Stars will be generated dynamically -->
+                                </div>
+                                <p class="text-center text-slate-600 mb-6" id="ratingText">No ratings yet</p>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="text-center p-5 bg-blue-50 rounded-xl border border-blue-100">
+                                        <p class="text-3xl font-bold text-blue-600" id="kpiProductivityDisplay">0%</p>
+                                        <p class="text-sm text-slate-600 mt-1">Productivity</p>
+                                    </div>
+                                    <div class="text-center p-5 bg-green-50 rounded-xl border border-green-100">
+                                        <p class="text-3xl font-bold text-green-600" id="kpiQualityDisplay">0%</p>
+                                        <p class="text-sm text-slate-600 mt-1">Quality</p>
+                                    </div>
+                                    <div class="text-center p-5 bg-purple-50 rounded-xl border border-purple-100">
+                                        <p class="text-3xl font-bold text-purple-600" id="kpiTimelinessDisplay">0%</p>
+                                        <p class="text-sm text-slate-600 mt-1">Timeliness</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Admin Dashboard -->
+                <section id="adminDashboard" class="hidden animate-fade-in">
+                    <!-- Admin Header -->
+                    <div class="bg-white rounded-2xl card-shadow p-6 mb-6 border border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800">🔐 Admin Dashboard</h2>
+                                <p class="text-slate-600 mt-1">Manage staff, tasks, KPIs, and view live workflow</p>
+                            </div>
+                            <button id="closeAdminBtn" class="hidden lg:block px-5 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all font-semibold">
+                                Exit Admin Mode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Content Sections -->
+                    <div id="adminContent">
+                        <!-- Dashboard Overview -->
+                        <div id="adminSection-dashboard" class="admin-section">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500">Total Staff</p>
+                                            <p class="text-3xl font-bold text-slate-800 mt-1" id="dashTotalStaff">0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500">Currently Logged In</p>
+                                            <p class="text-3xl font-bold text-green-600 mt-1" id="dashLoggedIn">0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500">Active Tasks</p>
+                                            <p class="text-3xl font-bold text-orange-600 mt-1" id="dashActiveTasks">0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-sm text-slate-500">Avg Rating</p>
+                                            <p class="text-3xl font-bold text-purple-600 mt-1" id="dashAvgRating">0.0</p>
+                                        </div>
+                                        <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
+                                            <svg class="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Currently Logged In Staff -->
+                            <div class="bg-white rounded-2xl card-shadow p-6 mb-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                                    <span class="status-dot status-online mr-2"></span>
+                                    Currently Logged In Staff
+                                </h3>
+                                <div id="loggedInStaffList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <!-- Logged in staff will be shown here -->
+                                </div>
+                            </div>
+
+                            <!-- Recent Login Photos -->
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                    Recent Login Captures
+                                </h3>
+                                <div id="recentPhotos" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    <!-- Recent photos will be shown here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Staff Management Section -->
+                        <div id="adminSection-staff" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-6">Staff Registration</h3>
+                                <form id="staffRegisterForm" class="space-y-4 max-w-2xl">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Staff ID *</label>
+                                            <input type="text" id="regStaffId" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="e.g., STF001" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password *</label>
+                                            <input type="password" id="regPassword" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter password" required>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Full Name *</label>
+                                        <input type="text" id="regStaffName" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter full name" required>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Department</label>
+                                            <select id="regDepartment" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                                                <option value="General">General</option>
+                                                <option value="IT">IT</option>
+                                                <option value="HR">HR</option>
+                                                <option value="Finance">Finance</option>
+                                                <option value="Operations">Operations</option>
+                                                <option value="Sales">Sales</option>
+                                                <option value="Marketing">Marketing</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Position</label>
+                                            <input type="text" id="regPosition" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="e.g., Manager">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Profile Photo</label>
+                                        <div class="camera-frame hd-aspect bg-slate-900 relative cursor-pointer" onclick="startRegCamera()">
+                                            <div class="camera-corner camera-corner-tl"></div>
+                                            <div class="camera-corner camera-corner-tr"></div>
+                                            <div class="camera-corner camera-corner-bl"></div>
+                                            <div class="camera-corner camera-corner-br"></div>
+                                            <video id="regCameraPreview" class="w-full h-full object-cover camera-feed hidden" autoplay playsinline></video>
+                                            <canvas id="regCameraCanvas" class="hidden"></canvas>
+                                            <div id="regPhotoPlaceholder" class="w-full h-full flex items-center justify-center">
+                                                <div class="text-center">
+                                                    <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                                        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                                    </div>
+                                                    <p class="text-sm text-slate-400 font-medium">Click to capture photo</p>
+                                                </div>
+                                            </div>
+                                            <div id="regPhotoFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+                                        </div>
+                                        <img id="regCapturedPhoto" class="w-full hd-aspect object-cover rounded-xl mt-3 hidden border-4 border-indigo-100" alt="Captured photo">
+                                        <input type="hidden" id="regPhotoData">
+                                    </div>
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Register Staff Member
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">Staff Directory</h3>
+                                <input type="text" id="staffSearch" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all mb-4" placeholder="🔍 Search staff...">
+                                <div id="adminStaffList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <!-- Staff list will be populated -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Task Assignment Section -->
+                        <div id="adminSection-tasks" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-6">Assign Task to Staff</h3>
+                                <form id="assignTaskForm" class="space-y-4 max-w-2xl">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Staff *</label>
+                                        <select id="assignTaskStaff" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" required>
+                                            <option value="">Choose staff member</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Task Description *</label>
+                                        <textarea id="assignTaskDescription" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" rows="3" placeholder="Enter task description" required></textarea>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Priority</label>
+                                            <select id="assignTaskPriority" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                                                <option value="low">Low</option>
+                                                <option value="medium" selected>Medium</option>
+                                                <option value="high">High</option>
+                                                <option value="urgent">Urgent</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 mb-2">Due Date</label>
+                                            <input type="date" id="assignTaskDueDate" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Estimated Hours</label>
+                                        <input type="number" id="assignTaskHours" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="e.g., 4" min="1">
+                                    </div>
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Assign Task
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">All Assigned Tasks</h3>
+                                <div id="allTasksList" class="space-y-3">
+                                    <!-- All tasks will be shown here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Workflow Section -->
+                        <div id="adminSection-workflow" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                                    <span class="status-dot status-working mr-2 animate-pulse-slow"></span>
+                                    Live Workflow Monitor
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <!-- Currently Working Staff -->
+                                    <div>
+                                        <h4 class="font-semibold text-slate-700 mb-4">Currently Working</h4>
+                                        <div id="workingStaffList" class="space-y-3">
+                                            <!-- Working staff will be shown -->
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Staff Activity Timeline -->
+                                    <div>
+                                        <h4 class="font-semibold text-slate-700 mb-4">Today's Activity</h4>
+                                        <div id="activityTimeline" class="space-y-3 max-h-96 overflow-y-auto">
+                                            <!-- Activity timeline -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">Staff Status Overview</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[600px]">
+                                        <thead>
+                                            <tr class="border-b border-slate-200">
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Staff</th>
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Status</th>
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Clock In</th>
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Hours</th>
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Tasks</th>
+                                                <th class="text-left py-3 px-4 font-semibold text-slate-700">Progress</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="staffStatusTable">
+                                            <!-- Staff status rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Settings Section -->
+                        <div id="adminSection-kpi" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-6">KPI Configuration</h3>
+                                <form id="kpiForm" class="space-y-4 max-w-2xl">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Productivity Weight (%)</label>
+                                        <input type="number" id="kpiProductivityWeight" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" min="0" max="100" value="40">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Quality Weight (%)</label>
+                                        <input type="number" id="kpiQualityWeight" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" min="0" max="100" value="35">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Timeliness Weight (%)</label>
+                                        <input type="number" id="kpiTimelinessWeight" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" min="0" max="100" value="25">
+                                    </div>
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Save KPI Settings
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">Staff Ratings</h3>
+                                <form id="ratingForm" class="space-y-4 max-w-2xl mb-6">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Staff</label>
+                                        <select id="ratingStaffSelect" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                                            <option value="">Choose staff member</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Rating (1-5 Stars)</label>
+                                        <div class="flex space-x-2" id="adminRatingStars">
+                                            <!-- Stars will be generated -->
+                                        </div>
+                                        <input type="hidden" id="adminRatingValue" value="0">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Comments</label>
+                                        <textarea id="ratingComments" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" rows="3" placeholder="Add performance comments..."></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Submit Rating
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Login Photos Section -->
+                        <div id="adminSection-photos" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">All Login Photos</h3>
+                                <div id="allLoginPhotos" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    <!-- All photos will be shown -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google Sheets Section -->
+                        <div id="adminSection-sheets" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    Google Sheets Integration
+                                </h3>
+                                <form id="sheetsForm" class="space-y-4 max-w-2xl">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Google Sheet ID</label>
+                                        <input type="text" id="sheetsId" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter your Google Sheet ID">
+                                        <p class="text-xs text-slate-500 mt-1">Find this in your Google Sheet URL: docs.google.com/spreadsheets/d/[SHEET_ID]/edit</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">API Key (Optional)</label>
+                                        <input type="password" id="sheetsApiKey" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter API Key if using Google Sheets API">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Webhook URL (Alternative)</label>
+                                        <input type="url" id="sheetsWebhook" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="https://hooks.zapier.com/... or Google Apps Script URL">
+                                        <p class="text-xs text-slate-500 mt-1">Use Google Apps Script or Zapier webhook for automated data sync</p>
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" id="sheetsEnabled" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
+                                        <label for="sheetsEnabled" class="text-sm font-medium text-slate-700">Enable Google Sheets Sync</label>
+                                    </div>
+                                    <button type="submit" class="w-full gradient-success text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Save Integration Settings
+                                    </button>
+                                </form>
+                                
+                                <div class="mt-6 p-4 bg-green-50 rounded-xl border border-green-200">
+                                    <h4 class="font-semibold text-green-800 mb-2">📋 Setup Instructions</h4>
+                                    <ol class="text-sm text-green-700 space-y-2 list-decimal list-inside">
+                                        <li>Create a new Google Sheet with columns: Timestamp, Staff ID, Name, Action, Duration, Photo</li>
+                                        <li>Go to Extensions → Apps Script</li>
+                                        <li>Create a doPost function to receive webhook data</li>
+                                        <li>Deploy as Web App with "Anyone" access</li>
+                                        <li>Copy the Web App URL and paste above</li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">Export Options</h3>
+                                <div class="flex flex-wrap gap-4">
+                                    <button id="exportJsonBtn" class="px-6 py-3 bg-indigo-500 text-white rounded-xl font-semibold hover:bg-indigo-600 transition-all flex items-center space-x-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                        <span>Export JSON</span>
+                                    </button>
+                                    <button id="exportCsvBtn" class="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-all flex items-center space-x-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                        <span>Export CSV</span>
+                                    </button>
+                                    <button id="syncSheetsBtn" class="px-6 py-3 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-all flex items-center space-x-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                        <span>Sync Now</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Settings Section -->
+                        <div id="adminSection-settings" class="admin-section hidden">
+                            <div class="bg-white rounded-2xl card-shadow p-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-6">Admin Credentials</h3>
+                                <form id="adminSettingsForm" class="space-y-4 max-w-2xl">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Admin Username</label>
+                                        <input type="text" id="adminUsername" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" value="admin">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">Admin Password</label>
+                                        <input type="password" id="adminPassword" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" value="admin123">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 mb-2">New Admin Password</label>
+                                        <input type="password" id="newAdminPassword" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Leave blank to keep current">
+                                    </div>
+                                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-bold shadow-lg">
+                                        Update Admin Credentials
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="bg-white rounded-2xl card-shadow p-6 mt-6 border border-slate-100">
+                                <h3 class="text-lg font-bold text-slate-800 mb-4">Data Management</h3>
+                                <div class="flex flex-wrap gap-4">
+                                    <button id="backupDataBtn" class="px-6 py-3 bg-indigo-100 text-indigo-700 rounded-xl font-semibold hover:bg-indigo-200 transition-all">
+                                        💾 Create Backup
+                                    </button>
+                                    <button id="restoreDataBtn" class="px-6 py-3 bg-green-100 text-green-700 rounded-xl font-semibold hover:bg-green-200 transition-all">
+                                        📥 Restore Backup
+                                    </button>
+                                    <button id="clearDataBtn" class="px-6 py-3 bg-red-100 text-red-700 rounded-xl font-semibold hover:bg-red-200 transition-all">
+                                        🗑️ Clear All Data
+                                    </button>
+                                    <input type="file" id="restoreFile" class="hidden" accept=".json">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full card-shadow animate-fade-in">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800">Admin Access</h3>
+                <p class="text-slate-600 mt-2">Enter admin credentials</p>
+            </div>
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Admin Username</label>
+                    <input type="text" id="adminLoginUsername" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter username" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Admin Password</label>
+                    <input type="password" id="adminLoginPassword" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter password" required>
+                </div>
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" id="cancelAdminLoginBtn" class="flex-1 px-4 py-3 bg-slate-100 text-slate-800 rounded-xl font-semibold hover:bg-slate-200 transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-xl font-semibold">
+                        Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Staff Modal -->
+    <div id="editStaffModal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full card-shadow animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-slate-800">Edit Staff</h3>
+                <button id="closeEditStaffModal" class="p-2 hover:bg-slate-100 rounded-lg transition-all">
+                    <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="editStaffForm" class="space-y-4">
+                <input type="hidden" id="editStaffId">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Staff ID</label>
+                    <input type="text" id="editStaffIdDisplay" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl bg-slate-50" disabled>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
+                    <input type="text" id="editStaffName" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Department</label>
+                    <select id="editDepartment" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                        <option value="General">General</option>
+                        <option value="IT">IT</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Position</label>
+                    <input type="text" id="editPosition" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">New Password (leave blank to keep current)</label>
+                    <input type="password" id="editPassword" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 transition-all" placeholder="Enter new password">
+                </div>
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" id="cancelEditStaffBtn" class="flex-1 px-4 py-3 bg-slate-100 text-slate-800 rounded-xl font-semibold hover:bg-slate-200 transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-xl font-semibold">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATABASE LAYER
+        // ============================================
+        const DB_NAME = 'WorkflowProDB';
+        const DB_VERSION = 3;
+        let db = null;
+
+        const Database = {
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => { db = request.result; resolve(db); };
+                    request.onupgradeneeded = (event) => {
+                        const database = event.target.result;
+                        ['staff', 'sessions', 'tasks', 'ratings', 'settings', 'photos', 'activities'].forEach(store => {
+                            if (!database.objectStoreNames.contains(store)) {
+                                const os = database.createObjectStore(store, { keyPath: 'id', autoIncrement: true });
+                                if (store === 'staff') os.createIndex('id', 'id', { unique: true });
+                                if (store === 'sessions') os.createIndex('staffId', 'staffId', { unique: false });
+                                if (store === 'tasks') os.createIndex('staffId', 'staffId', { unique: false });
+                                if (store === 'ratings') os.createIndex('staffId', 'staffId', { unique: false });
+                                if (store === 'photos') os.createIndex('staffId', 'staffId', { unique: false });
+                                if (store === 'activities') os.createIndex('timestamp', 'timestamp', { unique: false });
+                            }
+                        });
+                    };
+                });
+            },
+            async add(store, data) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readwrite');
+                    const req = tx.objectStore(store).add(data);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async get(store, id) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readonly');
+                    const req = store === 'staff' ? tx.objectStore(store).get(id) : tx.objectStore(store).get(id);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async getAll(store) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readonly');
+                    const req = tx.objectStore(store).getAll();
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async put(store, data) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readwrite');
+                    const req = tx.objectStore(store).put(data);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async delete(store, id) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readwrite');
+                    const req = tx.objectStore(store).delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async clear(store) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction([store], 'readwrite');
+                    const req = tx.objectStore(store).clear();
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
+        };
+
+        // ============================================
+        // APP STATE
+        // ============================================
+        const AppState = {
+            currentUser: null,
+            isLoggedIn: false,
+            isAdmin: false,
+            adminUsername: 'admin',
+            adminPassword: 'admin123',
+            currentSession: null,
+            loginTime: null,
+            kpiSettings: { productivity: 40, quality: 35, timeliness: 25 },
+            cameraStream: null,
+            regCameraStream: null
+        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await Database.init();
+                await loadSettings();
+                setupEventListeners();
+                setupNavigation();
+                updateCurrentTime();
+                setInterval(updateCurrentTime, 1000);
+                setInterval(updateActiveUsers, 5000);
+                showToast('System initialized', 'success');
+            } catch (error) {
+                console.error('Init error:', error);
+                showToast('System initialization failed', 'error');
+            }
+        });
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast px-6 py-4 rounded-xl text-white font-medium shadow-lg pointer-events-auto ${
+                type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-orange-500' : 'bg-blue-500'
+            }`;
+            toast.innerHTML = `<div class="flex items-center space-x-3"><span>${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideUp 0.3s reverse'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function updateCurrentTime() {
+            const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeStr;
+            const mobileTime = document.getElementById('currentTimeMobile');
+            if(mobileTime) mobileTime.textContent = timeStr;
+        }
+
+        function updateConnectionStatus() {
+            const updateDot = (id, textId) => {
+                const indicator = document.getElementById(id);
+                const text = document.getElementById(textId);
+                if (!indicator) return;
+                if (navigator.onLine) {
+                    indicator.className = 'status-dot status-online';
+                    if(text) text.textContent = 'Online';
+                } else {
+                    indicator.className = 'status-dot status-offline';
+                    if(text) text.textContent = 'Offline';
+                }
+            };
+            updateDot('connectionStatus', 'connectionText');
+            updateDot('connectionStatusMobile', 'connectionTextMobile');
+        }
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        updateConnectionStatus();
+
+        // ============================================
+        // MOBILE NAVIGATION
+        // ============================================
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('mobileSidebarOverlay');
+            const isOpen = sidebar.classList.contains('open');
+            
+            if (isOpen) {
+                sidebar.classList.remove('open');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.add('open');
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        // ============================================
+        // CAMERA FUNCTIONS
+        // ============================================
+        async function initializeCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+                document.getElementById('cameraPreview').srcObject = stream;
+                document.getElementById('cameraPreview').classList.remove('hidden');
+                document.getElementById('photoPlaceholder').classList.add('hidden');
+                AppState.cameraStream = stream;
+                return true;
+            } catch (err) {
+                document.getElementById('photoPlaceholder').innerHTML = `<div class="text-center"><div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3"><svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div><p class="text-sm text-slate-500">Camera unavailable</p></div>`;
+                return false;
+            }
+        }
+
+        async function startRegCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+                document.getElementById('regCameraPreview').srcObject = stream;
+                document.getElementById('regCameraPreview').classList.remove('hidden');
+                document.getElementById('regPhotoPlaceholder').classList.add('hidden');
+                AppState.regCameraStream = stream;
+            } catch (err) { showToast('Camera access denied', 'error'); }
+        }
+
+        function capturePhoto(videoId, canvasId, photoId, flashId, placeholderId) {
+            const video = document.getElementById(videoId);
+            const canvas = document.getElementById(canvasId);
+            const capturedPhoto = document.getElementById(photoId);
+            const flash = document.getElementById(flashId);
+            const placeholder = document.getElementById(placeholderId);
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                flash.classList.add('photo-capture-flash');
+                setTimeout(() => flash.classList.remove('photo-capture-flash'), 300);
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                const photoData = canvas.toDataURL('image/jpeg', 0.85);
+                capturedPhoto.src = photoData;
+                capturedPhoto.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+                if (videoId === 'regCameraPreview' && AppState.regCameraStream) {
+                    AppState.regCameraStream.getTracks().forEach(track => track.stop());
+                }
+                return photoData;
+            }
+            return null;
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        function setupEventListeners() {
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('adminBtn').addEventListener('click', openAdminLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('clockOutBtn').addEventListener('click', handleClockOut);
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            document.getElementById('cancelAdminLoginBtn').addEventListener('click', closeAdminLogin);
+            document.getElementById('closeAdminBtn').addEventListener('click', closeAdmin);
+            document.getElementById('closeAdminBtnMobile').addEventListener('click', closeAdmin);
+            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileSidebar);
+            document.getElementById('staffRegisterForm').addEventListener('submit', handleStaffRegister);
+            document.getElementById('assignTaskForm').addEventListener('submit', handleAssignTask);
+            document.getElementById('kpiForm').addEventListener('submit', handleKpiSave);
+            document.getElementById('ratingForm').addEventListener('submit', handleRatingSubmit);
+            document.getElementById('sheetsForm').addEventListener('submit', handleSheetsSave);
+            document.getElementById('adminSettingsForm').addEventListener('submit', handleAdminSettings);
+            document.getElementById('editStaffForm').addEventListener('submit', handleEditStaff);
+            document.getElementById('closeEditStaffModal').addEventListener('click', closeEditStaffModal);
+            document.getElementById('cancelEditStaffBtn').addEventListener('click', closeEditStaffModal);
+            document.getElementById('staffSearch').addEventListener('input', filterStaffList);
+            document.getElementById('exportJsonBtn').addEventListener('click', () => exportData('json'));
+            document.getElementById('exportCsvBtn').addEventListener('click', exportToCsv);
+            document.getElementById('syncSheetsBtn').addEventListener('click', syncToSheets);
+            document.getElementById('backupDataBtn').addEventListener('click', createBackup);
+            document.getElementById('restoreDataBtn').addEventListener('click', () => document.getElementById('restoreFile').click());
+            document.getElementById('restoreFile').addEventListener('change', handleRestore);
+            document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+            setupAdminRatingStars();
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    const section = item.dataset.section;
+                    document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+                    document.getElementById(`adminSection-${section}`).classList.remove('hidden');
+                    if (window.innerWidth < 1024) toggleMobileSidebar();
+                });
+            });
+        }
+
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        function openAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('adminLoginUsername').focus();
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            document.getElementById('adminLoginForm').reset();
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminLoginUsername').value.trim();
+            const password = document.getElementById('adminLoginPassword').value.trim();
+            if (username === AppState.adminUsername && password === AppState.adminPassword) {
+                AppState.isAdmin = true;
+                closeAdminLogin();
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                document.getElementById('adminBtn').classList.add('hidden');
+                document.getElementById('adminSidebar').classList.remove('hidden');
+                loadAdminData();
+                showToast('Admin access granted', 'success');
+            } else { showToast('Invalid credentials', 'error'); }
+        }
+
+        function closeAdmin() {
+            AppState.isAdmin = false;
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('adminSidebar').classList.add('hidden');
+            if (AppState.isLoggedIn) {
+                document.getElementById('userDashboard').classList.remove('hidden');
+            } else {
+                document.getElementById('loginSection').classList.remove('hidden');
+            }
+            showToast('Admin mode exited', 'info');
+        }
+
+        // ============================================
+        // LOGIN/LOGOUT
+        // ============================================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('staffId').value.trim();
+            if (!staffId) { showToast('Enter staff ID', 'error'); return; }
+            try {
+                const staff = await Database.get('staff', staffId);
+                if (!staff) { showToast('Staff ID not found', 'error'); return; }
+                const photoData = capturePhoto('cameraPreview', 'cameraCanvas', 'capturedPhoto', 'photoFlash', 'photoPlaceholder');
+                if (photoData) {
+                    await Database.add('photos', { staffId, photo: photoData, timestamp: new Date().toISOString(), type: 'login' });
+                    await Database.add('activities', { staffId, name: staff.name, action: 'login', timestamp: new Date().toISOString(), photo: photoData });
+                }
+                const session = { staffId, loginTime: new Date().toISOString(), logoutTime: null, duration: 0, photo: photoData };
+                const sessionId = await Database.add('sessions', session);
+                session.id = sessionId;
+                AppState.currentUser = staff;
+                AppState.isLoggedIn = true;
+                AppState.loginTime = new Date();
+                AppState.currentSession = session;
+                showUserDashboard();
+                updateUserDisplay();
+                await loadTasks();
+                startSessionTimer();
+                syncToSheets('login', staff, session, photoData);
+                showToast(`Welcome, ${staff.name}!`, 'success');
+            } catch (error) { console.error(error); showToast('Login failed', 'error'); }
+        }
+
+        async function handleClockOut() {
+            if (!AppState.currentUser || !AppState.currentSession) return;
+            try {
+                const logoutTime = new Date();
+                AppState.currentSession.logoutTime = logoutTime.toISOString();
+                AppState.currentSession.duration = Math.floor((logoutTime - new Date(AppState.currentSession.loginTime)) / 1000);
+                await Database.put('sessions', AppState.currentSession);
+                await Database.add('activities', { staffId: AppState.currentUser.id, name: AppState.currentUser.name, action: 'logout', timestamp: logoutTime.toISOString(), duration: AppState.currentSession.duration });
+                syncToSheets('logout', AppState.currentUser, AppState.currentSession);
+                stopSessionTimer();
+                showLoginSection();
+                AppState.currentUser = null;
+                AppState.isLoggedIn = false;
+                AppState.loginTime = null;
+                AppState.currentSession = null;
+                showToast('Clocked out successfully', 'success');
+            } catch (error) { console.error(error); showToast('Clock out failed', 'error'); }
+        }
+
+        function handleLogout() { handleClockOut(); }
+
+        function showUserDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('userDashboard').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('adminBtn').classList.add('hidden');
+            document.getElementById('headerUserPhoto').classList.remove('hidden');
+        }
+
+        function showLoginSection() {
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('adminBtn').classList.remove('hidden');
+            document.getElementById('headerUserPhoto').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+            document.getElementById('capturedPhoto').classList.add('hidden');
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+        }
+
+        function updateUserDisplay() {
+            if (!AppState.currentUser) return;
+            const user = AppState.currentUser;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userStaffId').textContent = `ID: ${user.id}`;
+            document.getElementById('userDepartment').textContent = user.department;
+            document.getElementById('userPhoto').src = user.photo || '';
+            document.getElementById('headerUserPhoto').src = user.photo;
+            document.getElementById('loginTime').textContent = AppState.loginTime ? AppState.loginTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        }
+
+        let sessionTimer = null;
+        function startSessionTimer() {
+            if (sessionTimer) clearInterval(sessionTimer);
+            sessionTimer = setInterval(() => {
+                if (AppState.loginTime) {
+                    const diff = Math.floor((new Date() - AppState.loginTime) / 1000);
+                    const hours = Math.floor(diff / 3600);
+                    const minutes = Math.floor((diff % 3600) / 60);
+                    document.getElementById('hoursWorked').textContent = `${hours}h ${minutes}m`;
+                }
+            }, 1000);
+        }
+
+        function stopSessionTimer() { if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; } }
+
+        // ============================================
+        // TASK MANAGEMENT
+        // ============================================
+        async function loadTasks() {
+            if (!AppState.currentUser) return;
+            const tasks = await Database.getAll('tasks');
+            const userTasks = tasks.filter(t => t.staffId === AppState.currentUser.id);
+            const tasksList = document.getElementById('tasksList');
+            tasksList.innerHTML = '';
+            if (userTasks.length === 0) {
+                tasksList.innerHTML = `<div class="text-center py-12 text-slate-500"><div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg></div><p class="text-lg font-medium">No tasks assigned</p><p class="text-sm mt-1">Wait for your administrator to assign tasks</p></div>`;
+            } else {
+                const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+                userTasks.sort((a, b) => { if (a.completed !== b.completed) return a.completed ? 1 : -1; return priorityOrder[a.priority] - priorityOrder[b.priority]; });
+                userTasks.forEach(task => tasksList.appendChild(createTaskElement(task)));
+            }
+            updateTaskProgress(userTasks);
+        }
+
+        function createTaskElement(task) {
+            const div = document.createElement('div');
+            div.className = 'task-card group flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-all';
+            const priorityColors = { low: 'bg-green-100 text-green-700', medium: 'bg-yellow-100 text-yellow-700', high: 'bg-orange-100 text-orange-700', urgent: 'bg-red-100 text-red-700' };
+            div.innerHTML = `<div class="flex items-center space-x-4 flex-1"><input type="checkbox" class="task-checkbox w-6 h-6 text-indigo-600 rounded-lg focus:ring-indigo-500 border-2" ${task.completed ? 'checked' : ''} data-task-id="${task.id}"><div class="flex-1"><p class="task-label font-medium text-slate-800 ${task.completed ? 'line-through opacity-50' : ''}">${task.description}</p><div class="flex items-center space-x-2 mt-1"><span class="text-xs px-2.5 py-1 rounded-lg ${priorityColors[task.priority]} font-medium">${task.priority.toUpperCase()}</span>${task.dueDate ? `<span class="text-xs text-slate-500">📅 Due: ${task.dueDate}</span>` : ''}${task.estimatedHours ? `<span class="text-xs text-slate-500">⏱️ ${task.estimatedHours}h</span>` : ''}</div></div></div>`;
+            div.querySelector('.task-checkbox').addEventListener('change', () => toggleTaskCompletion(task.id));
+            return div;
+        }
+
+        async function toggleTaskCompletion(taskId) {
+            const tasks = await Database.getAll('tasks');
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                task.completedAt = task.completed ? new Date().toISOString() : null;
+                await Database.put('tasks', task);
+                await loadTasks();
+                showToast(task.completed ? 'Task completed!' : 'Task marked incomplete', 'success');
+            }
+        }
+
+        function updateTaskProgress(tasks) {
+            if (!tasks) return;
+            const completed = tasks.filter(t => t.completed).length;
+            const total = tasks.length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            document.getElementById('totalTasksStat').textContent = total;
+            document.getElementById('completedTasksStat').textContent = completed;
+            document.getElementById('taskProgress').textContent = `${completed}/${total}`;
+            document.getElementById('taskProgressBar').style.width = `${percentage}%`;
+            document.getElementById('efficiencyStat').textContent = `${Math.round(percentage)}%`;
+        }
+
+        // ============================================
+        // STAFF MANAGEMENT
+        // ============================================
+        async function handleStaffRegister(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('regStaffId').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const name = document.getElementById('regStaffName').value.trim();
+            const department = document.getElementById('regDepartment').value;
+            const position = document.getElementById('regPosition').value.trim();
+            const photoData = capturePhoto('regCameraPreview', 'regCameraCanvas', 'regCapturedPhoto', 'regPhotoFlash', 'regPhotoPlaceholder');
+            if (!staffId || !password || !name) { showToast('Fill required fields', 'error'); return; }
+            try {
+                const existing = await Database.get('staff', staffId);
+                if (existing) { showToast('Staff ID exists', 'error'); return; }
+                await Database.add('staff', { id: staffId, password, name, department, position, photo: photoData || '', createdAt: new Date().toISOString(), isActive: true });
+                document.getElementById('staffRegisterForm').reset();
+                document.getElementById('regCapturedPhoto').classList.add('hidden');
+                document.getElementById('regPhotoPlaceholder').classList.remove('hidden');
+                await loadAdminData();
+                showToast('Staff registered!', 'success');
+            } catch (error) { console.error(error); showToast('Registration failed', 'error'); }
+        }
+
+        async function loadAdminData() {
+            const staff = await Database.getAll('staff');
+            document.getElementById('dashTotalStaff').textContent = staff.length;
+            const sessions = await Database.getAll('sessions');
+            const today = new Date().toDateString();
+            const loggedIn = sessions.filter(s => new Date(s.loginTime).toDateString() === today && !s.logoutTime);
+            document.getElementById('dashLoggedIn').textContent = loggedIn.length;
+            const tasks = await Database.getAll('tasks');
+            document.getElementById('dashActiveTasks').textContent = tasks.filter(t => !t.completed).length;
+            const ratings = await Database.getAll('ratings');
+            document.getElementById('dashAvgRating').textContent = ratings.length > 0 ? (ratings.reduce((s, r) => s + r.rating, 0) / ratings.length).toFixed(1) : '0.0';
+            renderLoggedInStaff(loggedIn, staff);
+            renderStaffList(staff);
+            updateStaffSelect(staff);
+            renderRecentPhotos();
+            renderWorkflow();
+        }
+
+        function renderLoggedInStaff(loggedIn, staff) {
+            const container = document.getElementById('loggedInStaffList');
+            container.innerHTML = '';
+            if (loggedIn.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 col-span-full">No one logged in currently</p>';
+                return;
+            }
+            loggedIn.forEach(session => {
+                const s = staff.find(st => st.id === session.staffId);
+                if (s) {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center space-x-3 p-3 bg-green-50 rounded-xl';
+                    const duration = Math.floor((new Date() - new Date(session.loginTime)) / 1000);
+                    const hours = Math.floor(duration / 3600);
+                    const mins = Math.floor((duration % 3600) / 60);
+                    div.innerHTML = `<img src="${s.photo || ''}" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow"><div class="flex-1"><p class="font-semibold text-slate-800">${s.name}</p><p class="text-sm text-slate-500">${s.id} • ${hours}h ${mins}m</p></div><span class="status-dot status-online"></span>`;
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        function renderStaffList(staff) {
+            const container = document.getElementById('adminStaffList');
+            container.innerHTML = '';
+            staff.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'group flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-all';
+                div.innerHTML = `<div class="flex items-center space-x-3"><img src="${s.photo || ''}" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow"><div><p class="font-semibold text-slate-800">${s.name}</p><p class="text-sm text-slate-500">${s.id} • ${s.department}</p></div></div><div class="flex items-center space-x-2"><button class="p-2 hover:bg-indigo-100 rounded-lg transition-all" onclick="openEditStaff('${s.id}')"><svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button><button class="p-2 hover:bg-red-100 rounded-lg transition-all" onclick="deleteStaff('${s.id}')"><svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function updateStaffSelect(staff) {
+            const select = document.getElementById('assignTaskStaff');
+            const ratingSelect = document.getElementById('ratingStaffSelect');
+            select.innerHTML = '<option value="">Choose staff member</option>';
+            ratingSelect.innerHTML = '<option value="">Choose staff member</option>';
+            staff.forEach(s => {
+                const opt1 = document.createElement('option');
+                opt1.value = s.id;
+                opt1.textContent = `${s.name} (${s.id})`;
+                select.appendChild(opt1);
+                const opt2 = document.createElement('option');
+                opt2.value = s.id;
+                opt2.textContent = `${s.name} (${s.id})`;
+                ratingSelect.appendChild(opt2);
+            });
+        }
+
+        function filterStaffList() {
+            const term = document.getElementById('staffSearch').value.toLowerCase();
+            document.querySelectorAll('#adminStaffList > div').forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+            });
+        }
+
+        async function openEditStaff(staffId) {
+            const staff = await Database.get('staff', staffId);
+            if (!staff) return;
+            document.getElementById('editStaffId').value = staff.id;
+            document.getElementById('editStaffIdDisplay').value = staff.id;
+            document.getElementById('editStaffName').value = staff.name;
+            document.getElementById('editDepartment').value = staff.department;
+            document.getElementById('editPosition').value = staff.position || '';
+            document.getElementById('editPassword').value = '';
+            document.getElementById('editStaffModal').classList.remove('hidden');
+        }
+
+        function closeEditStaffModal() { document.getElementById('editStaffModal').classList.add('hidden'); }
+
+        async function handleEditStaff(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('editStaffId').value;
+            const staff = await Database.get('staff', staffId);
+            if (!staff) return;
+            staff.name = document.getElementById('editStaffName').value.trim();
+            staff.department = document.getElementById('editDepartment').value;
+            staff.position = document.getElementById('editPosition').value.trim();
+            const pwd = document.getElementById('editPassword').value.trim();
+            if (pwd) staff.password = pwd;
+            await Database.put('staff', staff);
+            closeEditStaffModal();
+            await loadAdminData();
+            showToast('Staff updated', 'success');
+        }
+
+        async function deleteStaff(staffId) {
+            if (!confirm('Delete this staff member?')) return;
+            await Database.delete('staff', staffId);
+            await loadAdminData();
+            showToast('Staff deleted', 'info');
+        }
+
+        // ============================================
+        // TASK ASSIGNMENT
+        // ============================================
+        async function handleAssignTask(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('assignTaskStaff').value;
+            const description = document.getElementById('assignTaskDescription').value.trim();
+            const priority = document.getElementById('assignTaskPriority').value;
+            const dueDate = document.getElementById('assignTaskDueDate').value;
+            const estimatedHours = document.getElementById('assignTaskHours').value;
+            if (!staffId || !description) { showToast('Fill required fields', 'error'); return; }
+            await Database.add('tasks', { staffId, description, priority, dueDate, estimatedHours, completed: false, createdAt: new Date().toISOString() });
+            document.getElementById('assignTaskForm').reset();
+            await loadAdminData();
+            showToast('Task assigned!', 'success');
+        }
+
+        // ============================================
+        // KPI & RATINGS
+        // ============================================
+        function setupAdminRatingStars() {
+            const container = document.getElementById('adminRatingStars');
+            container.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('button');
+                star.type = 'button';
+                star.className = 'rating-star text-slate-300 text-4xl';
+                star.innerHTML = '★';
+                star.dataset.value = i;
+                star.addEventListener('click', () => {
+                    document.getElementById('adminRatingValue').value = i;
+                    document.querySelectorAll('#adminRatingStars .rating-star').forEach((s, idx) => {
+                        s.classList.toggle('active', idx < i);
+                    });
+                });
+                container.appendChild(star);
+            }
+        }
+
+        async function handleKpiSave(e) {
+            e.preventDefault();
+            AppState.kpiSettings = {
+                productivity: parseInt(document.getElementById('kpiProductivityWeight').value) || 40,
+                quality: parseInt(document.getElementById('kpiQualityWeight').value) || 35,
+                timeliness: parseInt(document.getElementById('kpiTimelinessWeight').value) || 25
+            };
+            await Database.put('settings', { key: 'kpiSettings', value: AppState.kpiSettings });
+            showToast('KPI saved', 'success');
+        }
+
+        async function handleRatingSubmit(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('ratingStaffSelect').value;
+            const rating = parseInt(document.getElementById('adminRatingValue').value);
+            const comments = document.getElementById('ratingComments').value.trim();
+            if (!staffId || rating === 0) { showToast('Select staff and rating', 'error'); return; }
+            await Database.add('ratings', { staffId, rating, comments, date: new Date().toISOString(), ratedBy: 'admin' });
+            document.getElementById('ratingForm').reset();
+            document.querySelectorAll('#adminRatingStars .rating-star').forEach(s => s.classList.remove('active'));
+            showToast('Rating submitted', 'success');
+        }
+
+        // ============================================
+        // GOOGLE SHEETS INTEGRATION
+        // ============================================
+        async function handleSheetsSave(e) {
+            e.preventDefault();
+            const config = {
+                sheetId: document.getElementById('sheetsId').value.trim(),
+                apiKey: document.getElementById('sheetsApiKey').value.trim(),
+                webhook: document.getElementById('sheetsWebhook').value.trim(),
+                enabled: document.getElementById('sheetsEnabled').checked
+            };
+            await Database.put('settings', { key: 'sheetsConfig', value: config });
+            showToast('Integration saved', 'success');
+        }
+
+        async function syncToSheets(action, staff, session, photo) {
+            const config = await Database.get('settings', 'sheetsConfig');
+            if (!config || !config.value || !config.value.enabled) return;
+            const data = {
+                timestamp: new Date().toISOString(),
+                staffId: staff ? staff.id : null,
+                name: staff ? staff.name : null,
+                action,
+                duration: session ? session.duration : 0,
+                photo: photo || null
+            };
+            if (config.value.webhook) {
+                try {
+                    await fetch(config.value.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                    showToast('Synced to Google Sheets', 'success');
+                } catch (error) { console.error('Sync failed:', error); }
+            }
+        }
+
+        async function syncToSheets() {
+            const config = await Database.get('settings', 'sheetsConfig');
+            if (!config || !config.value || !config.value.enabled || !config.value.webhook) {
+                showToast('Configure webhook first', 'warning');
+                return;
+            }
+            const sessions = await Database.getAll('sessions');
+            for (const session of sessions) {
+                const staff = await Database.get('staff', session.staffId);
+                await syncToSheets(session.logoutTime ? 'logout' : 'login', staff, session);
+            }
+            showToast('Sync complete', 'success');
+        }
+
+        // ============================================
+        // WORKFLOW MONITORING
+        // ============================================
+        async function renderWorkflow() {
+            const staff = await Database.getAll('staff');
+            const sessions = await Database.getAll('sessions');
+            const tasks = await Database.getAll('tasks');
+            const today = new Date().toDateString();
+            const loggedIn = sessions.filter(s => new Date(s.loginTime).toDateString() === today);
+            const container = document.getElementById('workingStaffList');
+            container.innerHTML = '';
+            loggedIn.forEach(session => {
+                const s = staff.find(st => st.id === session.staffId);
+                if (s && !session.logoutTime) {
+                    const userTasks = tasks.filter(t => t.staffId === s.id);
+                    const completed = userTasks.filter(t => t.completed).length;
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center space-x-3 p-3 bg-slate-50 rounded-xl';
+                    const duration = Math.floor((new Date() - new Date(session.loginTime)) / 1000);
+                    div.innerHTML = `<img src="${s.photo || ''}" class="w-10 h-10 rounded-full object-cover"><div class="flex-1"><p class="font-medium text-slate-800">${s.name}</p><p class="text-xs text-slate-500">${completed}/${userTasks.length} tasks • ${Math.floor(duration/60)} min</p></div><span class="status-dot status-working"></span>`;
+                    container.appendChild(div);
+                }
+            });
+            renderActivityTimeline();
+            renderStaffStatusTable(staff, sessions, tasks);
+        }
+
+        async function renderActivityTimeline() {
+            const activities = await Database.getAll('activities');
+            const today = new Date().toDateString();
+            const todayActivities = activities.filter(a => new Date(a.timestamp).toDateString() === today).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const container = document.getElementById('activityTimeline');
+            container.innerHTML = '';
+            todayActivities.slice(0, 20).forEach(act => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-3 p-2 bg-slate-50 rounded-lg';
+                div.innerHTML = `<span class="status-dot ${act.action === 'login' ? 'status-online' : 'status-offline'}"></span><div class="flex-1"><p class="text-sm font-medium text-slate-800">${act.name} ${act.action === 'login' ? 'clocked in' : 'clocked out'}</p><p class="text-xs text-slate-500">${new Date(act.timestamp).toLocaleTimeString()}</p></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        async function renderStaffStatusTable(staff, sessions, tasks) {
+            const container = document.getElementById('staffStatusTable');
+            container.innerHTML = '';
+            const today = new Date().toDateString();
+            staff.forEach(s => {
+                const session = sessions.find(sess => sess.staffId === s.id && new Date(sess.loginTime).toDateString() === today);
+                const userTasks = tasks.filter(t => t.staffId === s.id);
+                const completed = userTasks.filter(t => t.completed).length;
+                const progress = userTasks.length > 0 ? Math.round((completed / userTasks.length) * 100) : 0;
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100';
+                let duration = '0h 0m';
+                if (session && !session.logoutTime) {
+                    const dur = Math.floor((new Date() - new Date(session.loginTime)) / 1000);
+                    duration = `${Math.floor(dur/3600)}h ${Math.floor((dur%3600)/60)}m`;
+                }
+                tr.innerHTML = `<td class="py-3 px-4"><div class="flex items-center space-x-2"><img src="${s.photo || ''}" class="w-8 h-8 rounded-full object-cover"><span class="font-medium">${s.name}</span></div></td><td class="py-3 px-4"><span class="status-dot ${session && !session.logoutTime ? 'status-working' : 'status-offline'}"></span> ${session && !session.logoutTime ? 'Working' : 'Offline'}</td><td class="py-3 px-4 text-slate-600">${session ? new Date(session.loginTime).toLocaleTimeString() : '--:--'}</td><td class="py-3 px-4 text-slate-600">${duration}</td><td class="py-3 px-4 text-slate-600">${completed}/${userTasks.length}</td><td class="py-3 px-4"><div class="w-24 bg-slate-200 rounded-full h-2"><div class="gradient-bg h-2 rounded-full" style="width:${progress}%"></div></div></td>`;
+                container.appendChild(tr);
+            });
+        }
+
+        async function renderRecentPhotos() {
+            const photos = await Database.getAll('photos');
+            const recent = photos.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 12);
+            const container = document.getElementById('recentPhotos');
+            container.innerHTML = '';
+            recent.forEach(photo => {
+                const div = document.createElement('div');
+                div.className = 'relative rounded-xl overflow-hidden aspect-square';
+                div.innerHTML = `<img src="${photo.photo}" class="w-full h-full object-cover"><div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-2">${new Date(photo.timestamp).toLocaleString()}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================
+        // DATA EXPORT/IMPORT
+        // ============================================
+        async function exportData(format) {
+            const data = { exportDate: new Date().toISOString() };
+            for (const store of ['staff', 'sessions', 'tasks', 'ratings', 'settings', 'photos', 'activities']) {
+                data[store] = await Database.getAll(store);
+            }
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `workflow-backup-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+            }
+            showToast('Export complete', 'success');
+        }
+
+        async function exportToCsv() {
+            const sessions = await Database.getAll('sessions');
+            const staff = await Database.getAll('staff');
+            let csv = 'Timestamp,Staff ID,Name,Action,Duration\n';
+            sessions.forEach(s => {
+                const st = staff.find(x => x.id === s.staffId);
+                csv += `${s.loginTime},${s.staffId},${st ? st.name : ''},Login,\n`;
+                if (s.logoutTime) csv += `${s.logoutTime},${s.staffId},${st ? st.name : ''},Logout,${s.duration}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `workflow-export-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            showToast('CSV exported', 'success');
+        }
+
+        async function createBackup() { await exportData('json'); }
+
+        async function handleRestore(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (!confirm('This will overwrite all data. Continue?')) return;
+                for (const store of ['staff', 'sessions', 'tasks', 'ratings', 'settings', 'photos', 'activities']) {
+                    await Database.clear(store);
+                    if (data[store]) for (const record of data[store]) await Database.add(store, record);
+                }
+                await loadAdminData();
+                showToast('Data restored', 'success');
+            } catch (error) { showToast('Invalid backup file', 'error'); }
+            e.target.value = '';
+        }
+
+        async function clearAllData() {
+            if (!confirm('⚠️ Delete ALL data permanently?')) return;
+            if (!confirm('This cannot be undone. Sure?')) return;
+            for (const store of ['staff', 'sessions', 'tasks', 'ratings', 'settings', 'photos', 'activities']) await Database.clear(store);
+            localStorage.clear();
+            AppState.currentUser = null;
+            AppState.isLoggedIn = false;
+            AppState.isAdmin = false;
+            showLoginSection();
+            showToast('All data cleared', 'info');
+        }
+
+        // ============================================
+        // SETTINGS
+        // ============================================
+        async function loadSettings() {
+            const kpi = await Database.get('settings', 'kpiSettings');
+            if (kpi) AppState.kpiSettings = kpi.value;
+            const admin = await Database.get('settings', 'adminCredentials');
+            if (admin) {
+                AppState.adminUsername = admin.value.username;
+                AppState.adminPassword = admin.value.password;
+            }
+            const sheets = await Database.get('settings', 'sheetsConfig');
+            if (sheets) {
+                document.getElementById('sheetsId').value = sheets.value.sheetId || '';
+                document.getElementById('sheetsApiKey').value = sheets.value.apiKey || '';
+                document.getElementById('sheetsWebhook').value = sheets.value.webhook || '';
+                document.getElementById('sheetsEnabled').checked = sheets.value.enabled || false;
+            }
+            document.getElementById('adminUsername').value = AppState.adminUsername;
+            document.getElementById('adminPassword').value = AppState.adminPassword;
+        }
+
+        async function handleAdminSettings(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value.trim();
+            const newPwd = document.getElementById('newAdminPassword').value.trim();
+            if (username) AppState.adminUsername = username;
+            if (newPwd) AppState.adminPassword = newPwd;
+            await Database.put('settings', { key: 'adminCredentials', value: { username: AppState.adminUsername, password: AppState.adminPassword } });
+            showToast('Admin credentials updated', 'success');
+        }
+
+        async function updateActiveUsers() {
+            if (!AppState.isAdmin) return;
+            const sessions = await Database.getAll('sessions');
+            const today = new Date().toDateString();
+            const active = sessions.filter(s => new Date(s.loginTime).toDateString() === today && !s.logoutTime).length;
+            document.getElementById('activeUsersCount').textContent = `${active} Active`;
+            document.getElementById('activeUsersIndicator').classList.toggle('hidden', active === 0);
+            document.getElementById('activeUsersIndicator').classList.add('flex');
+            renderWorkflow();
+        }
+
+        // Make functions globally available
+        window.openEditStaff = openEditStaff;
+        window.deleteStaff = deleteStaff;
+        window.toggleMobileSidebar = toggleMobileSidebar;
+    </script>
+</body>
+</html>
+
