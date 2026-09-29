@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d5c63">
+  <title>EHF Q3 2026 Management Review</title>
+  <style>
+    :root { --teal:#0d5c63; --teal-dark:#073f45; --mint:#dff2ed; --gold:#c99a4a; --ink:#183238; --muted:#60757a; --paper:#fffdf9; --error:#a33838; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family: Georgia, 'Times New Roman', serif; color:var(--ink); background:linear-gradient(135deg,#edf7f5,#f9f6ef); }
+    button,input { font:inherit; }
+    .page { min-height:100vh; display:grid; place-items:center; padding:24px 16px; }
+    .shell { width:min(100%, 680px); }
+    .panel { background:rgba(255,255,255,.8); border:1px solid rgba(13,92,99,.14); box-shadow:0 20px 70px rgba(7,63,69,.13); border-radius:24px; overflow:hidden; }
+    .topbar { padding:18px 24px; display:flex; justify-content:space-between; align-items:center; color:var(--teal); font-family:Arial,sans-serif; font-size:11px; letter-spacing:.17em; text-transform:uppercase; }
+    .content { padding:40px clamp(24px,7vw,68px) 52px; text-align:center; }
+    .logo { width:112px; height:112px; margin:0 auto 26px; border-radius:50%; display:grid; place-items:center; border:1px solid rgba(201,154,74,.65); outline:7px solid rgba(201,154,74,.1); color:var(--teal); background:#fff; font-family:Arial,sans-serif; font-weight:800; font-size:25px; letter-spacing:.08em; cursor:pointer; transition:transform .25s ease, box-shadow .25s ease; }
+    .logo:hover,.logo:focus-visible { transform:translateY(-3px); box-shadow:0 8px 25px rgba(13,92,99,.18); }
+    .eyebrow { font:700 12px Arial,sans-serif; letter-spacing:.23em; color:var(--gold); text-transform:uppercase; }
+    h1 { margin:13px 0 10px; color:var(--teal-dark); font-size:clamp(28px,6vw,47px); line-height:1.08; font-weight:500; }
+    .lead { margin:0 auto 30px; max-width:470px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .details { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; margin:30px 0; background:#d9e7e3; border:1px solid #d9e7e3; border-radius:14px; overflow:hidden; text-align:left; }
+    .detail { padding:15px 17px; background:rgba(255,255,255,.8); }
+    .detail strong { display:block; font:700 10px Arial,sans-serif; letter-spacing:.12em; color:var(--teal); text-transform:uppercase; margin-bottom:5px; }
+    .detail span { font-size:15px; }
+    .button { border:0; border-radius:999px; color:white; background:var(--teal); padding:16px 27px; min-width:240px; font:700 12px Arial,sans-serif; letter-spacing:.14em; cursor:pointer; transition:background .2s, transform .2s, opacity .2s; }
+    .button:hover:not(:disabled),.button:focus-visible:not(:disabled) { background:var(--teal-dark); transform:translateY(-2px); }
+    .button:disabled { opacity:.55; cursor:wait; }
+    .hidden { display:none !important; }
+    .card { animation:rise .5s ease both; }
+    .card .content { text-align:left; }
+    .card h2 { text-align:center; color:var(--teal-dark); font-size:clamp(26px,5vw,38px); font-weight:500; margin:8px 0 14px; }
+    .rule { width:60px; height:2px; background:var(--gold); margin:22px auto 25px; }
+    .message { color:var(--muted); text-align:center; line-height:1.7; font-size:16px; }
+    label { display:block; margin:29px 0 8px; font:700 12px Arial,sans-serif; letter-spacing:.12em; color:var(--teal); text-transform:uppercase; }
+    input { width:100%; padding:15px 16px; border:1px solid #c6d8d4; border-radius:10px; color:var(--ink); background:#fff; outline:none; }
+    input:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(13,92,99,.13); }
+    .form-actions { text-align:center; margin-top:24px; }
+    .notice { margin:18px 0 0; padding:13px 15px; border-radius:10px; font:14px Arial,sans-serif; line-height:1.5; }
+    .notice.error { color:var(--error); background:#fff1f1; border:1px solid #e9c7c7; }
+    .notice.info { color:var(--teal-dark); background:var(--mint); border:1px solid #beded5; }
+    .success-mark { width:64px; height:64px; display:grid; place-items:center; margin:0 auto 14px; border-radius:50%; color:white; background:var(--teal); font:28px Arial,sans-serif; animation:pop .45s ease both; }
+    .footer { padding:16px 24px; text-align:center; color:#789095; font:11px Arial,sans-serif; letter-spacing:.04em; }
+    @keyframes rise { from{opacity:0; transform:translateY(15px)} to{opacity:1; transform:none} }
+    @keyframes pop { 0%{transform:scale(.5);opacity:0} 80%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+    @media (max-width:520px) { .page { padding:10px; } .content { padding:32px 20px 38px; } .details { grid-template-columns:1fr; } .button { width:100%; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="shell">
+      <section id="landing" class="panel" aria-labelledby="landing-title">
+        <div class="topbar"><span>EHF</span><span>Private Invitation</span></div>
+        <div class="content">
+          <button class="logo" id="logoButton" aria-label="Open your invitation">EHF</button>
+          <div class="eyebrow">Everight Healthcare Foundation</div>
+          <h1 id="landing-title">Your presence matters.</h1>
+          <p class="lead">You are cordially invited to the Everight Healthcare Foundation Q3 2026 Management Review.</p>
+          <button class="button" id="openButton">OPEN YOUR INVITATION</button>
+          <div id="landingNotice" class="notice error hidden" role="alert"></div>
+        </div>
+        <div class="footer">Individual invitation access • Africa/Lagos</div>
+      </section>
+
+      <section id="invitation" class="panel card hidden" aria-labelledby="invite-title">
+        <div class="topbar"><span>Invitation</span><span>Q3 / 2026</span></div>
+        <div class="content">
+          <div class="eyebrow" id="eventOrg">Everight Healthcare Foundation</div>
+          <h2 id="invite-title">Third Quarter<br>Management Review</h2>
+          <div class="rule"></div>
+          <div class="details" aria-label="Event details">
+            <div class="detail"><strong>Reporting period</strong><span id="eventPeriod"></span></div>
+            <div class="detail"><strong>Date</strong><span id="eventDate"></span></div>
+            <div class="detail"><strong>Time</strong><span id="eventTime"></span></div>
+            <div class="detail"><strong>Venue</strong><span id="eventVenue"></span></div>
+          </div>
+          <p class="message">Your presence and contributions are valued as we review our third-quarter performance, assess progress against organisational objectives, and discuss priorities for the next quarter.</p>
+          <form id="rsvpForm" novalidate>
+            <label for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" maxlength="120" autocomplete="name" required aria-describedby="formNotice">
+            <div class="form-actions"><button class="button" id="acceptButton" type="submit">ACCEPT INVITATION</button></div>
+            <div id="formNotice" class="notice error hidden" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+        <div class="footer">Your invitation link is personal. Please do not forward it.</div>
+      </section>
+
+      <section id="success" class="panel card hidden" aria-labelledby="success-title">
+        <div class="topbar"><span>Confirmation</span><span>EHF</span></div>
+        <div class="content">
+          <div class="success-mark" aria-hidden="true">✓</div>
+          <div class="eyebrow">Invitation accepted</div>
+          <h2 id="success-title">Your seat is reserved.</h2>
+          <div class="rule"></div>
+          <p class="message">Thank you, <strong id="successName"></strong>.<br>A seat has been reserved for you.<br>We look forward to welcoming you to the Q3 Management Review.</p>
+          <div class="details" aria-label="Confirmed event details">
+            <div class="detail"><strong>Date</strong><span id="successDate"></span></div>
+            <div class="detail"><strong>Time</strong><span id="successTime"></span></div>
+            <div class="detail" style="grid-column:1/-1"><strong>Venue</strong><span id="successVenue"></span></div>
+          </div>
+        </div>
+        <div class="footer">Confirmation recorded by Everight Healthcare Foundation</div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const token = new URLSearchParams(location.search).get('token') || '';
+    let eventConfig = null;
+    const $ = id => document.getElementById(id);
+    function show(id) { ['landing','invitation','success'].forEach(name => $(name).classList.toggle('hidden', name !== id)); window.scrollTo({top:0, behavior:'smooth'}); }
+    function setNotice(id, message, type='error') { const el=$(id); el.textContent=message; el.className='notice '+type+(message?'':' hidden'); }
+    function fillEvent(event, prefix='event') { eventConfig=event; const map={Org:event.organisation, Period:event.reportingPeriod, Date:event.eventDate, Time:event.eventTime, Venue:event.venue}; Object.keys(map).forEach(key=>{ const el=$(prefix+key); if(el) el.textContent=map[key]; }); }
+    function openInvitation() {
+      if (!token) { setNotice('landingNotice','This invitation link is missing its private token. Please request a valid invitation link.'); return; }
+      $('openButton').disabled=true; $('logoButton').disabled=true; setNotice('landingNotice','Checking your invitation…','info');
+      google.script.run.withSuccessHandler(result => {
+        $('openButton').disabled=false; $('logoButton').disabled=false; setNotice('landingNotice','');
+        if (!result || !result.valid) { setNotice('landingNotice', result && result.message ? result.message : 'This invitation link is invalid.'); return; }
+        fillEvent(result.event);
+        if (result.alreadyAccepted) { show('success'); $('successName').textContent=result.acceptedName || 'your name'; fillEvent(result.event,'success'); return; }
+        show('invitation'); $('fullName').focus();
+      }).withFailureHandler(error => { $('openButton').disabled=false; $('logoButton').disabled=false; setNotice('landingNotice', error.message || 'Unable to check this invitation. Please try again.'); }).validateInvitation(token);
+    }
+    $('openButton').addEventListener('click', openInvitation); $('logoButton').addEventListener('click', openInvitation);
+    $('rsvpForm').addEventListener('submit', event => {
+      event.preventDefault(); const input=$('fullName'); const name=input.value.replace(/\s+/g,' ').trim();
+      if (!name) { setNotice('formNotice','Please enter your full name.'); input.focus(); return; }
+      if (name.length > 120) { setNotice('formNotice','Your name is too long. Please use 120 characters or fewer.'); input.focus(); return; }
+      $('acceptButton').disabled=true; input.disabled=true; setNotice('formNotice','Recording your acceptance…','info');
+      google.script.run.withSuccessHandler(result => {
+        if (!result || !result.ok) { $('acceptButton').disabled=false; input.disabled=false; setNotice('formNotice','We could not confirm your acceptance. Please try again.'); return; }
+        show('success'); $('successName').textContent=result.name; fillEvent(result.event,'success');
+      }).withFailureHandler(error => { $('acceptButton').disabled=false; input.disabled=false; setNotice('formNotice', error.message || 'We could not record your acceptance. Please try again.'); }).acceptInvitation(token, name);
+    });
+  </script>
+</body>
+</html>

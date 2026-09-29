@@ -1,0 +1,17 @@
+# Local/editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Confidential deployment artifacts
+*.xlsx
+*.csv
+.env
+*.env.*
+appsscript.json
+.clasp.json
+
+# Local test exports and logs
+exports/
+logs/
